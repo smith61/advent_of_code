@@ -1,6 +1,4 @@
 
-use std::u64;
-
 #[derive(Clone, Copy, Debug)]
 enum FlatTrieNode {
     Empty,

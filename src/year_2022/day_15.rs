@@ -3,7 +3,7 @@ use crate::utils::z3::*;
 
 use fxhash::FxHashSet;
 
-use z3::{Config, Context, Optimize, SatResult, ast::Int};
+use z3::{Optimize, SatResult, ast::Int};
 
 fn parse_int(bytes: &[u8], index: &mut usize) -> isize {
     let mut sign = 1;
@@ -98,28 +98,26 @@ pub fn part1(input: &str) -> u64 {
 }
 
 pub fn part2(input: &str) -> i64 {
-    let config = Config::new();
-    let context = Context::new(&config);
-    let solver = Optimize::new(&context);
+    let solver = Optimize::new();
 
-    let zero = Int::from_i64(&context, 0);
-    let s_x = Int::new_const(&context, "s_x");
-    let s_y = Int::new_const(&context, "s_y");
+    let zero = Int::from_i64(0);
+    let s_x = Int::new_const("s_x");
+    let s_y = Int::new_const("s_y");
     for (s_pos, b_pos) in input_iterator(input) {
-        let zs_x = Int::from_i64(&context, s_pos.x() as i64);
-        let zs_y = Int::from_i64(&context, s_pos.y() as i64);
+        let zs_x = Int::from_i64(s_pos.x() as i64);
+        let zs_y = Int::from_i64(s_pos.y() as i64);
 
         let d_x = (b_pos.x() - s_pos.x()).abs() as i64;
         let d_y = (b_pos.y() - s_pos.y()).abs() as i64;
-        let zd = Int::from_i64(&context, d_x + d_y);
+        let zd = Int::from_i64(d_x + d_y);
 
-        let abs_zsd_x = z3_abs(&context, &s_x - &zs_x);
-        let abs_zsd_y = z3_abs(&context, &s_y - &zs_y);
+        let abs_zsd_x = z3_abs(&s_x - &zs_x);
+        let abs_zsd_y = z3_abs(&s_y - &zs_y);
         let abs_zsd = &abs_zsd_x + abs_zsd_y;
         solver.assert(&abs_zsd.gt(&zd));
     }
 
-    let upper_bound = Int::from_i64(&context, 4000000);
+    let upper_bound = Int::from_i64(4000000);
     solver.assert(&s_x.ge(&zero));
     solver.assert(&s_x.le(&upper_bound));
     solver.assert(&s_y.ge(&zero));

@@ -655,11 +655,10 @@ pub fn gcd(mut u: usize, mut v: usize) -> usize {
 
 pub mod z3 {
 
-    use z3::Context;
     use z3::ast::Int;
 
-    pub fn z3_abs<'a>(context: &'a Context, val: Int<'a>) -> Int<'a> {
-        let zero = Int::from_i64(context, 0);
+    pub fn z3_abs<'a>(val: Int) -> Int {
+        let zero = Int::from_i64(0);
         val.lt(&zero).ite(&val.unary_minus(), &val)
     }
 

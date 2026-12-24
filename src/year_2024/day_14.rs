@@ -1,6 +1,4 @@
 
-use std::isize;
-
 use crate::{scaffold::InputParser, utils::Vector2};
 
 const GRID_WIDTH: isize = 101;

@@ -1,8 +1,8 @@
 
 use fxhash::FxHashMap;
 
-use z3::{Config, Context, Optimize, SatResult};
-use z3::ast::{Ast, Int};
+use z3::{Optimize, SatResult};
+use z3::ast::Int;
 
 fn eval_expression<'a>(var_name: &'a str, expr_map: &FxHashMap<&str, (&'a str, u8, &'a str)>, expr_cache: &mut FxHashMap<&'a str, i64>) -> i64 {
     if !expr_cache.contains_key(var_name) {
@@ -33,11 +33,11 @@ fn eval_expression<'a>(var_name: &'a str, expr_map: &FxHashMap<&str, (&'a str, u
     *expr_cache.get(var_name).unwrap()
 }
 
-fn generate_ast<'a>(context: &'a Context, var_name: &'a str, expr_map: &FxHashMap<&str, (&'a str, u8, &'a str)>, ast_cache: &mut FxHashMap<&'a str, Int<'a>>) -> Int<'a> {
+fn generate_ast<'a>(var_name: &'a str, expr_map: &FxHashMap<&str, (&'a str, u8, &'a str)>, ast_cache: &mut FxHashMap<&'a str, Int>) -> Int {
     if !ast_cache.contains_key(var_name) {
         let &(dep_1, op, dep_2) = expr_map.get(var_name).unwrap();
-        let dep_1_ast = generate_ast(context, dep_1, expr_map, ast_cache);
-        let dep_2_ast = generate_ast(context, dep_2, expr_map, ast_cache);
+        let dep_1_ast = generate_ast(dep_1, expr_map, ast_cache);
+        let dep_2_ast = generate_ast(dep_2, expr_map, ast_cache);
         let var_ast = match op {
             b'+' => {
                 dep_1_ast + dep_2_ast
@@ -84,9 +84,7 @@ pub fn part1(input: &str) -> i64 {
 }
 
 pub fn part2(input: &str) -> i64 {
-    let config = Config::new();
-    let context = Context::new(&config);
-    let solver = Optimize::new(&context);
+    let solver = Optimize::new();
 
     let mut expr_map = FxHashMap::default();
     let mut ast_cache = FxHashMap::default();
@@ -100,7 +98,7 @@ pub fn part2(input: &str) -> i64 {
         let expr = &line[6..];
         if expr.as_bytes()[0] >= b'0' && expr.as_bytes()[0] <= b'9' {
             let val = i64::from_str_radix(expr, 10).unwrap();
-            ast_cache.insert(var_name, Int::from_i64(&context, val));
+            ast_cache.insert(var_name, Int::from_i64(val));
 
         } else {
             let dep_1 = &expr[..4];
@@ -115,10 +113,10 @@ pub fn part2(input: &str) -> i64 {
         }
     }
 
-    ast_cache.insert("humn", Int::new_const(&context, "humn"));
-    let dep_1_ast = generate_ast(&context, root_deps.0, &expr_map, &mut ast_cache);
-    let dep_2_ast = generate_ast(&context, root_deps.1, &expr_map, &mut ast_cache);
-    solver.assert(&dep_1_ast._eq(&dep_2_ast));
+    ast_cache.insert("humn", Int::new_const("humn"));
+    let dep_1_ast = generate_ast(root_deps.0, &expr_map, &mut ast_cache);
+    let dep_2_ast = generate_ast(root_deps.1, &expr_map, &mut ast_cache);
+    solver.assert(&dep_1_ast.eq(&dep_2_ast));
     
     assert_eq!(solver.check(&[]), SatResult::Sat);
     let model = solver.get_model().unwrap();

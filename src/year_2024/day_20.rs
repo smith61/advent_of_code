@@ -1,4 +1,3 @@
-use std::u64;
 
 use crate::utils::{Matrix2DBorrowed, Matrix2DOwned, Vector2};
 
