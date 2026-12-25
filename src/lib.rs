@@ -78,7 +78,8 @@ aoc_solvers!{
     year_2026, "year_2026" {
         day_01,
         day_02,
-        day_03
+        day_03,
+        day_04
     }
 }
 
