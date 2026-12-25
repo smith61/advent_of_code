@@ -254,12 +254,15 @@ pub fn get_input(aoc_year: &str, aoc_day: &str, example_input: bool) -> String {
 #[macro_export]
 macro_rules! aoc_solvers {
     {
-        $($year:ident {
+        $($year:ident, $year_lit:literal {
             $($day:ident),*
         }),*
     } => {
+        
 
-        $(pub(crate) mod $year {
+        $(
+        #[cfg(feature = $year_lit)]
+        pub(crate) mod $year {
             $(pub(crate) mod $day;)*
 
             pub(crate) mod bench {
@@ -277,15 +280,21 @@ macro_rules! aoc_solvers {
                     }
                 )*
             }
-        })*
+        }
+        )*
 
         pub mod bench {
-            $(criterion::criterion_group!($year, $($crate::$year::bench::$day::run_bench),*);)*
+            $(
+                #[cfg(feature = $year_lit)]
+                criterion::criterion_group!($year, $($crate::$year::bench::$day::run_bench),*);
+            )*
         }
 
         pub fn aoc_bin_main() {
             const AOC_YEARS: &[$crate::scaffold::AocYear] = &[
                 $(
+                    
+                    #[cfg(feature = $year_lit)]
                     $crate::scaffold::AocYear {
                         year: stringify!($year),
                         days: &[
@@ -315,7 +324,5 @@ macro_rules! aoc_solvers {
 
             aoc_main(AOC_YEARS);
         }
-
-
     };
 }

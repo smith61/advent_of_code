@@ -475,11 +475,11 @@ impl<S, T> Matrix<3, S, T> {
 
 impl<'a, const DIMENSIONS: usize, T> Matrix<DIMENSIONS, &'a [T], T> {
 
-    pub fn new(storage: &'a [T], grid_bounds: [usize; DIMENSIONS], grid_strides: [usize; DIMENSIONS]) -> Self {
+    pub const fn new(storage: &'a [T], grid_bounds: [usize; DIMENSIONS], grid_strides: [usize; DIMENSIONS]) -> Self {
         Self {
             grid_bounds,
             grid_strides,
-            _bs: PhantomData::default(),
+            _bs: PhantomData,
             storage
         }
     }
@@ -511,6 +511,12 @@ impl<const DIMENSIONS: usize, S: ?Sized, T> Matrix<DIMENSIONS, S, T> {
         }
 
         true
+    }
+
+    pub fn dimensions(&self) -> Vector<DIMENSIONS> {
+        Vector {
+            values: self.grid_bounds.map(|d| d as isize)
+        }
     }
 
 }

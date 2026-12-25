@@ -11,7 +11,7 @@ use clap::*;
 use scaffold::InputParser;
 
 aoc_solvers!{
-    year_2015 {
+    year_2015, "year_2015" {
         day_01,
         day_02,
         day_03,
@@ -21,7 +21,7 @@ aoc_solvers!{
         day_07,
         day_08
     },
-    year_2022 {
+    year_2022, "year_2022" {
         day_01,
         day_02,
         day_03,
@@ -48,7 +48,7 @@ aoc_solvers!{
         day_24,
         day_25
     },
-    year_2024 {
+    year_2024, "year_2024" {
         day_01,
         day_02,
         day_03,
@@ -74,6 +74,11 @@ aoc_solvers!{
         day_23,
         day_24,
         day_25
+    },
+    year_2026, "year_2026" {
+        day_01,
+        day_02,
+        day_03
     }
 }
 

@@ -11,6 +11,13 @@ path = "src/lib.rs"
 name = "aocbin"
 path = "src/bin.rs"
 
+[features]
+default = ["year_2026"]
+year_2015 = []
+year_2022 = []
+year_2024 = []
+year_2026 = []
+
 [profile.dev]
 opt-level = 3
 
