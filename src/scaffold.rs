@@ -35,6 +35,22 @@ impl<'a> InputParser<'a> {
             input_str: input_str.as_bytes()
         }
     }
+
+    pub fn advance(&mut self, distance: usize) {
+        assert!(self.input_str.len() >= distance);
+
+        self.input_str = &self.input_str[distance..];
+    }
+
+    pub fn next_char(&mut self) -> Option<u8> {
+        if self.input_str.is_empty() {
+            return None;
+        }
+
+        let c = self.input_str[0];
+        self.input_str = &self.input_str[1..];
+        Some(c)
+    }
     
     pub fn next_int(&mut self) -> Option<isize> {
         loop {
@@ -120,6 +136,15 @@ impl<'a> InputParser<'a> {
         }
 
         Some(values)
+    }
+
+    pub fn peek_char(&self) -> Option<u8> {
+        if !self.input_str.is_empty() {
+            Some(self.input_str[0])
+
+        } else {
+            None
+        }
     }
 
 }
