@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use std::{collections::BinaryHeap, marker::PhantomData, ops::{Add, AddAssign, Index, IndexMut, Mul, MulAssign, Sub, SubAssign}};
+use std::{collections::BinaryHeap, marker::PhantomData, ops::{Add, AddAssign, Div, DivAssign, Index, IndexMut, Mul, MulAssign, Sub, SubAssign}};
 
 use itertools::Itertools;
 
@@ -235,6 +235,59 @@ impl<const DIMENSIONS: usize> AddAssign<&Vector<DIMENSIONS>> for Vector<DIMENSIO
     fn add_assign(&mut self, rhs: &Vector<DIMENSIONS>) {
         for i in 0..DIMENSIONS {
             self.values[i] += rhs.values[i];
+        }
+    }
+
+}
+
+impl<const DIMENSIONS: usize> Div<isize> for Vector<DIMENSIONS> {
+
+    type Output = Self;
+
+    fn div(self, rhs: isize) -> Self::Output {
+        let mut values = [0; DIMENSIONS];
+        for i in 0..DIMENSIONS {
+            values[i] = self.values[i] / rhs;
+        }
+
+        Self {
+            values
+        }
+    }
+}
+
+impl<const DIMENSIONS: usize> Div<&isize> for Vector<DIMENSIONS> {
+
+    type Output = Self;
+
+    fn div(self, rhs: &isize) -> Self::Output {
+        let mut values = [0; DIMENSIONS];
+        for i in 0..DIMENSIONS {
+            values[i] = self.values[i] / rhs;
+        }
+
+        Self {
+            values
+        }
+    }
+
+}
+
+impl<const DIMENSIONS: usize> DivAssign<isize> for Vector<DIMENSIONS> {
+
+    fn div_assign(&mut self, rhs: isize) {
+        for i in 0..DIMENSIONS {
+            self.values[i] /= rhs;
+        }
+    }
+
+}
+
+impl<const DIMENSIONS: usize> DivAssign<&isize> for Vector<DIMENSIONS> {
+
+    fn div_assign(&mut self, rhs: &isize) {
+        for i in 0..DIMENSIONS {
+            self.values[i] /= rhs;
         }
     }
 
