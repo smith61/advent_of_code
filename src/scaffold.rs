@@ -1,5 +1,5 @@
 
-use std::{fmt::Display, path::Path, sync::Arc};
+use std::{fmt::{Debug, Display}, path::Path, sync::Arc};
 
 use reqwest::{blocking::ClientBuilder, cookie::Jar, Url};
 
@@ -26,6 +26,14 @@ pub enum AocResult {
 #[derive(Clone, Copy)]
 pub struct InputParser<'a> {
     input_str: &'a [u8]
+}
+
+impl<'a> Debug for InputParser<'a> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputParser")
+         .field("input_str", &str::from_utf8(self.input_str).unwrap())
+         .finish()
+    }
 }
 
 impl<'a> InputParser<'a> {
@@ -93,6 +101,26 @@ impl<'a> InputParser<'a> {
         Some(values)
     }
 
+    pub fn next_string(&mut self) -> Option<&'a str> {
+        self.trim_whitespace_front();
+        if !self.input_str.is_empty() {
+            let mut end_index = 0;
+            while end_index < self.input_str.len() &&
+                  !self.input_str[end_index].is_ascii_whitespace() {
+
+                end_index += 1;
+            }
+
+            let result = &self.input_str[..end_index];
+            self.input_str = &self.input_str[end_index..];
+
+            Some(str::from_utf8(result).unwrap())
+
+        } else {
+            None
+        }
+    }
+
     pub fn next_uint(&mut self) -> Option<u64> {
         while !self.input_str.is_empty() &&
               !self.input_str[0].is_ascii_digit() {
@@ -144,6 +172,14 @@ impl<'a> InputParser<'a> {
 
         } else {
             None
+        }
+    }
+
+    pub fn trim_whitespace_front(&mut self) {
+        while !self.input_str.is_empty() &&
+              self.input_str[0].is_ascii_whitespace() {
+
+            self.input_str = &self.input_str[1..];
         }
     }
 
