@@ -153,6 +153,14 @@ impl<'a> InputParser<'a> {
         Some(values)
     }
 
+    pub fn next_usize(&mut self) -> Option<usize> {
+        self.next_uint().map(|v| v as usize)
+    }
+
+    pub fn next_usizes<const COUNT: usize>(&mut self) -> Option<[usize; COUNT]> {
+        self.next_uints().map(|v| v.map(|v| v as usize))
+    }
+
     pub fn next_vector2(&mut self) -> Option<Vector2> {
         Some(Vector2::new(self.next_int()?, self.next_int()?))
     }
